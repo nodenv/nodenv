@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
-        env: # FIXME resolve failures for linters below and re-enable
+        env:
           GITHUB_TOKEN: ${{ github.token }}
           BASH_EXEC_IGNORE_LIBRARIES: true # superlinter bug
           FILTER_REGEX_EXCLUDE: node_modules
@@ -49,5 +49,3 @@ jobs:
           VALIDATE_GIT_COMMITLINT: false # commitlint is bad
           VALIDATE_JSCPD: false # jscpd is false-positive prone and generally not useful
           VALIDATE_SPELL_CODESPELL: false # codespell is buggy
-          # TODO remove deviations from reusable superlinter config
-          VALIDATE_BASH: false

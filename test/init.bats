@@ -1,4 +1,5 @@
 #!/usr/bin/env bats
+# shellcheck disable=SC2016,SC2030,SC2031
 
 load test_helper
 
@@ -18,7 +19,7 @@ load test_helper
 }
 
 @test "setup shell completions" {
-  root="$(cd $BATS_TEST_DIRNAME/.. && pwd)"
+  root="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   run nodenv-init - bash
   assert_success
   assert_line "source '${root}/test/../completions/nodenv.bash'"
@@ -45,7 +46,7 @@ OUT
 }
 
 @test "setup shell completions (fish)" {
-  root="$(cd $BATS_TEST_DIRNAME/.. && pwd)"
+  root="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   run nodenv-init - fish
   assert_success
   assert_line "source '${root}/test/../completions/nodenv.fish'"
@@ -127,7 +128,7 @@ OUT
   export PATH="${BATS_TEST_DIRNAME}/../libexec:/usr/bin:/bin:/usr/local/bin"
   run nodenv-init - bash
   assert_success
-  assert_line -n 0 'export PATH="'${NODENV_ROOT}'/shims:${PATH}"'
+  assert_line -n 0 'export PATH="'"${NODENV_ROOT}"'/shims:${PATH}"'
 }
 
 @test "adds shims to PATH (fish)" {
@@ -141,7 +142,7 @@ OUT
   export PATH="${NODENV_ROOT}/shims:$PATH"
   run nodenv-init - bash
   assert_success
-  assert_line -n 0 'export PATH="'${NODENV_ROOT}'/shims:${PATH}"'
+  assert_line -n 0 'export PATH="'"${NODENV_ROOT}"'/shims:${PATH}"'
 }
 
 @test "can add shims to PATH more than once (fish)" {

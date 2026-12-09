@@ -1,3 +1,4 @@
+# shellcheck disable=SC2155,SC2207 # splitting into words is intentional
 _nodenv() {
   COMPREPLY=()
   local word="${COMP_WORDS[COMP_CWORD]}"
