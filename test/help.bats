@@ -100,6 +100,7 @@ SH
 
   run nodenv-help hello
   assert_success
+  # editorconfig-checker-disable
   assert_output - <<SH
 Usage: nodenv hello <world>
        nodenv hi [everybody]
@@ -107,6 +108,7 @@ Usage: nodenv hello <world>
 
 Help text.
 SH
+  # editorconfig-checker-enable
 }
 
 @test "multiline extended help section" {
