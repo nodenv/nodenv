@@ -18,7 +18,8 @@ jobs:
       - run: npm ci
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: npm run prepare && git diff --exit-code
+      - run: npm run prepare
+      - run: git diff --exit-code -I '(Date|Generator):' -I '^\.TH' # ignore build date and asciidoctor version
 
   test:
     uses: nodenv/.github/.github/workflows/test.yml@01e040ae4850b8e589e1300d71f8af1690000d6a # v7.0.9
