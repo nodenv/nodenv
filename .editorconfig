@@ -8,6 +8,10 @@ insert_final_newline = true
 indent_size = 2
 indent_style = space
 
+# SHFMT settings
+# don't format; stay mergeable with upstream rbenv
+ignore = true
+
 # list content aligns with its marker, e.g. 3 spaces under "1. "
 [*.md]
 indent_size = unset
