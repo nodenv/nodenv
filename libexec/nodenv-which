@@ -65,6 +65,7 @@ else
   if [ -n "$versions" ]; then
     { echo
       echo "The \`$1' command exists in these Node versions:"
+      # shellcheck disable=SC2001
       echo "$versions" | sed 's/^/  /g'
       echo
     } >&2

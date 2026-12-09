@@ -19,6 +19,7 @@
 # environment variable gets unset, restoring the environment to the
 # state before the first `nodenv shell` call.
 
+# shellcheck disable=SC2016 # prints code for the calling shell to expand
 set -e
 [ -n "$NODENV_DEBUG" ] && set -x
 

@@ -45,6 +45,7 @@ OUT
 }
 
 @test "does not canonicalize paths" {
+  # shellcheck disable=SC2034 # used by create_hook
   NODENV_HOOK_PATH="${NODENV_TEST_DIR}/nodenv.d"
   create_hook exec "hello.bash"
   mkdir -p "$HOME"

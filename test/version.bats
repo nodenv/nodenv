@@ -12,6 +12,7 @@ alias_version() {
 
 setup() {
   mkdir -p "$NODENV_TEST_DIR"
+  # shellcheck disable=SC2164 # bats fails if cd does
   cd "$NODENV_TEST_DIR"
 }
 
