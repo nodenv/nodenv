@@ -8,6 +8,7 @@ setup() {
   mkdir -p "$HOME"
   git config --global user.name  "Tester"
   git config --global user.email "tester@test.local"
+  # shellcheck disable=SC2164 # bats fails if cd does
   cd "$NODENV_TEST_DIR"
 }
 

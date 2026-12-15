@@ -1,27 +1,29 @@
 name: Test
 on:
+  push:
   pull_request:
-  push: {branches: main}
-  schedule: [{cron: '0 0 10 * *'}] # monthly https://crontab.guru/#0_0_10_*_*
+  schedule: [{ cron: "0 0 10 * *" }] # monthly https://crontab.guru/#0_0_10_*_*
   workflow_dispatch:
-permissions: {contents: read}
 
+permissions: {}
 jobs:
-  test_ext:
-    runs-on: ${{ matrix.os }}-latest
-    strategy:
-      matrix:
-        os: [ubuntu, macOS]
-        native_ext: [with_native_ext, without_native_ext]
-
+  build:
+    permissions: { contents: read }
+    runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - run: npm ci
-    - run: npm run test:${{ matrix.native_ext }}
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with: { egress-policy: audit }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: npm ci
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npm run prepare
+      - run: git diff --exit-code -I '(Date|Generator):' -I '^\.TH' # ignore build date and asciidoctor version
 
   test:
-    uses: nodenv/.github/.github/workflows/test.yml@v4
-    with: {superlinter: false} # TODO renable superlinter
+    uses: nodenv/.github/.github/workflows/test.yml@01e040ae4850b8e589e1300d71f8af1690000d6a # v7.0.9
+    with: { superlinter: false } # TODO re-enable superlinter
     permissions:
       contents: read
       packages: read
@@ -29,19 +31,21 @@ jobs:
       security-events: write
       statuses: write
 
-  lint:
-    permissions: {contents: read, packages: read, statuses: write}
+  super-lint:
+    permissions: { contents: read, packages: read, statuses: write }
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-      with: {fetch-depth: 0} # full history for files changed
-    - uses: github/super-linter/slim@v6
-      env: # FIXME resolve failures for linters below and re-enable
-        GITHUB_TOKEN: ${{ github.token }}
-        BASH_EXEC_IGNORE_LIBRARIES: true
-        VALIDATE_BASH: false
-        VALIDATE_CLANG_FORMAT: false
-        VALIDATE_CPP: false
-        VALIDATE_MARKDOWN: false
-        VALIDATE_NATURAL_LANGUAGE: false
-        VALIDATE_SHELL_SHFMT: false
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with: { egress-policy: audit }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASH_EXEC_IGNORE_LIBRARIES: true # superlinter bug
+          FILTER_REGEX_EXCLUDE: node_modules
+          VALIDATE_BIOME_FORMAT: false # conflicts with prettier
+          VALIDATE_BIOME_LINT: false # conflicts with prettier
+          VALIDATE_GIT_COMMITLINT: false # commitlint is bad
+          VALIDATE_JSCPD: false # jscpd is false-positive prone and generally not useful
+          VALIDATE_SPELL_CODESPELL: false # codespell is buggy

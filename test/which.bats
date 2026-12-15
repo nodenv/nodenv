@@ -63,11 +63,12 @@ create_executable() {
 }
 
 @test "doesn't include current directory in PATH search" {
+  bats_require_minimum_version 1.5.0
   mkdir -p "$NODENV_TEST_DIR"
   cd "$NODENV_TEST_DIR"
   touch kill-all-humans
   chmod +x kill-all-humans
-  PATH="$(path_without "kill-all-humans")" NODENV_VERSION=system run nodenv-which kill-all-humans
+  PATH="$(path_without "kill-all-humans")" NODENV_VERSION=system run -127 nodenv-which kill-all-humans
   assert_failure
   assert_output "nodenv: kill-all-humans: command not found"
 }
@@ -80,24 +81,27 @@ create_executable() {
 }
 
 @test "no executable found" {
+  bats_require_minimum_version 1.5.0
   create_executable "1.8" "npm"
-  NODENV_VERSION=1.8 run nodenv-which node
+  NODENV_VERSION=1.8 run -127 nodenv-which node
   assert_failure
   assert_output "nodenv: node: command not found"
 }
 
 @test "no executable found for system version" {
-  PATH="$(path_without "mocha")" NODENV_VERSION=system run nodenv-which mocha
+  bats_require_minimum_version 1.5.0
+  PATH="$(path_without "mocha")" NODENV_VERSION=system run -127 nodenv-which mocha
   assert_failure
   assert_output "nodenv: mocha: command not found"
 }
 
 @test "executable found in other versions" {
+  bats_require_minimum_version 1.5.0
   create_executable "1.8" "node"
   create_executable "1.9" "npm"
   create_executable "2.0" "npm"
 
-  NODENV_VERSION=1.8 run nodenv-which npm
+  NODENV_VERSION=1.8 run -127 nodenv-which npm
   assert_failure
   assert_output - <<OUT
 nodenv: npm: command not found
@@ -107,6 +111,29 @@ The \`npm' command exists in these Node versions:
   2.0
 OUT
 }
+
+# @test "executable not found in user gems" {
+#   bats_require_minimum_version 1.5.0
+#   create_executable "2.7.6" "node"
+#   create_executable "${HOME}/.gem/node/2.7.0/bin" "jake"
+#   GEM_HOME='' NODENV_VERSION=2.7.6 run -127 nodenv-which jake
+#   assert_failure
+# }
+#
+# @test "executable found in gem home" {
+#   create_executable "2.7.6" "node"
+#   create_executable "${HOME}/mygems/bin" "jake"
+#   create_executable "${HOME}/.gem/node/2.7.0/bin" "jake"
+#   GEM_HOME="${HOME}/mygems" NODENV_VERSION=2.7.6 run nodenv-which jake
+#   assert_success "${HOME}/mygems/bin/jake"
+# }
+#
+# @test "executable found in gem home (system node)" {
+#   create_executable "${HOME}/mygems/bin" "nodenv-test-lolcat"
+#   create_executable "${HOME}/.gem/node/2.6.0/bin" "nodenv-test-lolcat"
+#   GEM_HOME="${HOME}/mygems" NODENV_VERSION=system run nodenv-which nodenv-test-lolcat
+#   assert_success "${HOME}/mygems/bin/nodenv-test-lolcat"
+# }
 
 @test "carries original IFS within hooks" {
   create_hook which hello.bash <<SH
@@ -128,7 +155,7 @@ SH
   mkdir -p "$NODENV_TEST_DIR"
   cd "$NODENV_TEST_DIR"
 
-  NODENV_VERSION= run nodenv-which node
+  NODENV_VERSION='' run nodenv-which node
   assert_success
   assert_output "${NODENV_ROOT}/versions/1.8/bin/node"
 }

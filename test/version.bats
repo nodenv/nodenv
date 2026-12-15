@@ -12,6 +12,7 @@ alias_version() {
 
 setup() {
   mkdir -p "$NODENV_TEST_DIR"
+  # shellcheck disable=SC2164 # bats fails if cd does
   cd "$NODENV_TEST_DIR"
 }
 
@@ -64,4 +65,14 @@ setup() {
   run nodenv-version
   assert_success
   assert_output "1.9.3 (set by ${NODENV_ROOT}/version)"
+}
+
+@test "prefer local over global file" {
+  create_version "1.9.3"
+  create_version "3.0.0"
+  cat > ".node-version" <<<"1.9.3"
+  cat > "${NODENV_ROOT}/version" <<<"3.0.0"
+  run nodenv-version
+  assert_success
+  assert_output "1.9.3 (set by ${PWD}/.node-version)"
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env bats
+# shellcheck disable=SC2016,SC2030,SC2031
 
 load test_helper
 
@@ -30,10 +31,10 @@ create_executable() {
 }
 
 @test "setup shell completions" {
-  root="$(cd $BATS_TEST_DIRNAME/.. && pwd)"
+  root="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   run nodenv-init - bash
   assert_success
-  assert_line "source '${root}/test/../libexec/../completions/nodenv.bash'"
+  assert_line "source '${root}/test/../completions/nodenv.bash'"
 }
 
 @test "detect parent shell" {
@@ -56,24 +57,77 @@ OUT
   assert_output "sh"
 }
 
-@test "skip shell completions (fish)" {
-  root="$(cd $BATS_TEST_DIRNAME/.. && pwd)"
+@test "setup shell completions (fish)" {
+  root="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   run nodenv-init - fish
   assert_success
-  local line="$(grep '^source' <<<"$output")"
-  [ -z "$line" ] || flunk "did not expect line: $line"
+  assert_line "source '${root}/test/../completions/nodenv.fish'"
 }
 
-@test "posix shell instructions" {
+@test "set up bash" {
+  assert [ ! -e ~/.bash_profile ]
   run nodenv-init bash
-  assert [ "$status" -eq 1 ]
-  assert_line 'eval "$(nodenv init - bash)"'
+  assert_success
+  assert_output "writing ~/.bash_profile: now configured for nodenv."
+  run cat ~/.bash_profile
+  # shellcheck disable=SC2016
+  assert_line 'eval "$(nodenv init - --no-rehash bash)"'
 }
 
-@test "fish instructions" {
+@test "set up bash (bashrc)" {
+  mkdir -p "$HOME"
+  touch ~/.bashrc
+  assert [ ! -e ~/.bash_profile ]
+  run nodenv-init bash
+  assert_success
+  assert_output "writing ~/.bashrc: now configured for nodenv."
+  run cat ~/.bashrc
+  # shellcheck disable=SC2016
+  assert_line 'eval "$(nodenv init - --no-rehash bash)"'
+}
+
+@test "set up zsh" {
+  unset ZDOTDIR
+  assert [ ! -e ~/.zprofile ]
+  run nodenv-init zsh
+  assert_success
+  assert_output "writing ~/.zprofile: now configured for nodenv."
+  run cat ~/.zprofile
+  # shellcheck disable=SC2016
+  assert_line 'eval "$(nodenv init - --no-rehash zsh)"'
+}
+
+@test "set up zsh (zshrc)" {
+  unset ZDOTDIR
+  mkdir -p "$HOME"
+  cat > ~/.zshrc <<<"# nodenv"
+  run nodenv-init zsh
+  assert_success
+  assert_output "writing ~/.zshrc: now configured for nodenv."
+  run cat ~/.zshrc
+  # shellcheck disable=SC2016
+  assert_line 'eval "$(nodenv init - --no-rehash zsh)"'
+}
+
+@test "set up fish" {
+  unset XDG_CONFIG_HOME
   run nodenv-init fish
-  assert_failure 1
-  assert_line 'status --is-interactive; and nodenv init - fish | source'
+  assert_success
+  assert_output "writing ~/.config/fish/config.fish: now configured for nodenv."
+  run cat ~/.config/fish/config.fish
+  assert_line 'status --is-interactive; and nodenv init - --no-rehash fish | source'
+}
+
+@test "set up multiple shells at once" {
+  unset ZDOTDIR
+  unset XDG_CONFIG_HOME
+  run nodenv-init bash zsh fish
+  assert_success
+  assert_output - <<OUT
+writing ~/.bash_profile: now configured for nodenv.
+writing ~/.zprofile: now configured for nodenv.
+writing ~/.config/fish/config.fish: now configured for nodenv.
+OUT
 }
 
 @test "option to skip rehash" {
@@ -86,7 +140,7 @@ OUT
   export PATH="${BATS_TEST_DIRNAME}/../libexec:/usr/bin:/bin:/usr/local/bin"
   run nodenv-init - bash
   assert_success
-  assert_line -n 0 'export PATH="'${NODENV_ROOT}'/shims:${PATH}"'
+  assert_line -n 0 'export PATH="'"${NODENV_ROOT}"'/shims:${PATH}"'
 }
 
 @test "adds shims to PATH (fish)" {
@@ -100,7 +154,7 @@ OUT
   export PATH="${NODENV_ROOT}/shims:$PATH"
   run nodenv-init - bash
   assert_success
-  assert_line -n 0 'export PATH="'${NODENV_ROOT}'/shims:${PATH}"'
+  assert_line -n 0 'export PATH="'"${NODENV_ROOT}"'/shims:${PATH}"'
 }
 
 @test "can add shims to PATH more than once (fish)" {

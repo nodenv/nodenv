@@ -1,10 +1,11 @@
 name: Release
 on:
   push: { tags: "v[0-9]+.[0-9]+.[0-9]+*" }
-  workflow_dispatch:
-permissions: {contents: read}
 
+permissions: {}
 jobs:
   release:
-    permissions: {contents: write}
-    uses: nodenv/.github/.github/workflows/release.yml@v4
+    permissions: { contents: write, id-token: write }
+    uses: nodenv/.github/.github/workflows/release.yml@01e040ae4850b8e589e1300d71f8af1690000d6a # v7.0.9
+    secrets:
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}

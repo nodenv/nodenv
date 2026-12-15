@@ -1,0 +1,21 @@
+# https://EditorConfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_size = 2
+indent_style = space
+
+# SHFMT settings
+# don't format; stay mergeable with upstream rbenv
+ignore = true
+
+# list content aligns with its marker, e.g. 3 spaces under "1. "
+[*.md]
+indent_size = unset
+
+# generated
+[share/man/**]
+insert_final_newline = unset

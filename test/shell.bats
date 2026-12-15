@@ -1,4 +1,5 @@
 #!/usr/bin/env bats
+# shellcheck disable=SC2016
 
 load test_helper
 
@@ -81,6 +82,16 @@ SH
   assert_success
   assert_output - <<OUT
 NODENV_VERSION_OLD="\${NODENV_VERSION-}"
+export NODENV_VERSION="1.2.3"
+OUT
+}
+
+@test "shell change version (zsh)" {
+  mkdir -p "${NODENV_ROOT}/versions/1.2.3"
+  NODENV_SHELL=zsh run nodenv-sh-shell 1.2.3
+  assert_success
+  assert_output - <<OUT
+typeset -g NODENV_VERSION_OLD="\${NODENV_VERSION-}"
 export NODENV_VERSION="1.2.3"
 OUT
 }
