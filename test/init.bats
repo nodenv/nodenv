@@ -175,18 +175,18 @@ OUT
 }
 
 @test "outputs sh-compatible case syntax" {
-  create_executable nodenv-commands <<!
+  create_executable "nodenv-commands" <<OUT
 #!$BASH
 echo -e 'rehash\nshell'
-!
+OUT
   run nodenv-init - bash
   assert_success
   assert_line '  rehash|shell)'
 
-  create_executable nodenv-commands <<!
+  create_executable "nodenv-commands" <<OUT
 #!$BASH
 echo
-!
+OUT
   run nodenv-init - bash
   assert_success
   assert_line '  /)'
